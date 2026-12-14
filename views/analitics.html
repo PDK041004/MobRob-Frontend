@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Robot Telemetry Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #24292f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input, button {
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .stat-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .chart-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f6f8fa;
+      font-weight: 600;
+    }
+
+    .status-msg {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Mobile Robot Telemetry Analytics</h1>
+      <span id="statusMessage" class="status-msg">Ready</span>
+    </header>
+
+    <section class="controls">
+      <div class="control-group">
+        <label for="apiBaseInput">Backend Base URL</label>
+        <input id="apiBaseInput" type="text" value="https://mobrob-backend.onrender.com" />
+      </div>
+
+      <div class="control-group">
+        <label for="robotIdInput">Robot ID</label>
+        <input id="robotIdInput" type="text" value="r001" />
+      </div>
+
+      <div class="control-group">
+        <label for="rangeSelect">Time Milestone</label>
+        <select id="rangeSelect">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="21">Last 21 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="sortSelect">Sort Order</label>
+        <select id="sortSelect">
+          <option value="asc">Oldest to Newest (Chart flow)</option>
+          <option value="desc">Newest to Oldest</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <button id="refreshBtn" type="button">Fetch &amp; Update</button>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="label">Records in Range</div>
+        <div class="value" id="countStat">0</div>
+        <div class="sub" id="rangeLabelStat">Last 7 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Temperature (Avg / Max)</div>
+        <div class="value" id="tempStat">--</div>
+        <div class="sub" id="tempSub">°C</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Humidity (Avg / Max)</div>
+        <div class="value" id="humidityStat">--</div>
+        <div class="sub" id="humiditySub">%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Distance (Avg / Min)</div>
+        <div class="value" id="distanceStat">--</div>
+        <div class="sub" id="distanceSub">cm</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="chart-card">
+        <h2>Temperature (°C) Over Time</h2>
+        <div class="chart-wrapper"><canvas id="tempChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Humidity (%) Over Time</h2>
+        <div class="chart-wrapper"><canvas id="humidityChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Distance (cm) Over Time</h2>
+        <div class="chart-wrapper"><canvas id="distanceChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <h2 style="margin-bottom: 12px; font-size: 1.05rem;">Filtered Telemetry Log</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Robot ID</th>
+            <th>Temperature</th>
+            <th>Humidity</th>
+            <th>Distance</th>
+          </tr>
+        </thead>
+        <tbody id="telemetryTableBody">
+          <tr><td colspan="5">No data loaded yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    let allRecords = [];
+    const charts = {};
+
+    const apiBaseInput = document.getElementById("apiBaseInput");
+    const robotIdInput = document.getElementById("robotIdInput");
+    const rangeSelect = document.getElementById("rangeSelect");
+    const sortSelect = document.getElementById("sortSelect");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusMessage = document.getElementById("statusMessage");
+
+    function createLineChart(canvasId, label, color) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      return new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [{
+            label,
+            data: [],
+            borderColor: color,
+            backgroundColor: color + "22",
+            borderWidth: 2,
+            pointRadius: 2.5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: { ticks: { maxTicksLimit: 10 } }
+          }
+        }
+      });
+    }
+
+    charts.temp = createLineChart("tempChart", "Temperature (°C)", "#d9381e");
+    charts.humidity = createLineChart("humidityChart", "Humidity (%)", "#0969da");
+    charts.distance = createLineChart("distanceChart", "Distance (cm)", "#1a7f37");
+
+    function parseNumber(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function filterAndSortData(records, daysValue, sortOrder) {
+      let filtered = [...records];
+
+      if (daysValue !== "all") {
+        const days = Number(daysValue);
+        const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
+        filtered = filtered.filter((item) => {
+          const ts = new Date(item.createdAt || item.timestamp).getTime();
+          return Number.isFinite(ts) && ts >= cutoffMs;
+        });
+      }
+
+      filtered.sort((a, b) => {
+        const timeA = new Date(a.createdAt || a.timestamp).getTime() || 0;
+        const timeB = new Date(b.createdAt || b.timestamp).getTime() || 0;
+        return sortOrder === "asc" ? timeA - timeB : timeB - timeA;
+      });
+
+      return filtered;
+    }
+
+    function updateSummary(items, daysValue) {
+      document.getElementById("countStat").textContent = items.length;
+      document.getElementById("rangeLabelStat").textContent =
+        daysValue === "all" ? "All collected records" : `Last ${daysValue} days`;
+
+      const temps = items.map((d) => parseNumber(d.temperature)).filter((v) => v !== null);
+      const hums = items.map((d) => parseNumber(d.humidity)).filter((v) => v !== null);
+      const dists = items.map((d) => parseNumber(d.distance)).filter((v) => v !== null);
+
+      const avg = (arr) => (arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : "--");
+      const max = (arr) => (arr.length ? Math.max(...arr).toFixed(1) : "--");
+      const min = (arr) => (arr.length ? Math.min(...arr).toFixed(1) : "--");
+
+      document.getElementById("tempStat").textContent =
+        temps.length ? `${avg(temps)} / ${max(temps)}` : "--";
+      document.getElementById("humidityStat").textContent =
+        hums.length ? `${avg(hums)} / ${max(hums)}` : "--";
+      document.getElementById("distanceStat").textContent =
+        dists.length ? `${avg(dists)} / ${min(dists)}` : "--";
+    }
+
+    function updateCharts(items) {
+      const labels = items.map((item) => {
+        const date = new Date(item.createdAt || item.timestamp);
+        return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleString();
+      });
+
+      charts.temp.data.labels = labels;
+      charts.temp.data.datasets[0].data = items.map((d) => parseNumber(d.temperature));
+      charts.temp.update();
+
+      charts.humidity.data.labels = labels;
+      charts.humidity.data.datasets[0].data = items.map((d) => parseNumber(d.humidity));
+      charts.humidity.update();
+
+      charts.distance.data.labels = labels;
+      charts.distance.data.datasets[0].data = items.map((d) => parseNumber(d.distance));
+      charts.distance.update();
+    }
+
+    function updateTable(items) {
+      const tbody = document.getElementById("telemetryTableBody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="5">No telemetry records match this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.slice(0, 100).map((item) => {
+        const dateStr = item.createdAt
+          ? new Date(item.createdAt).toLocaleString()
+          : "N/A";
+        return `
+          <tr>
+            <td>${dateStr}</td>
+            <td>${item.robotId ?? "-"}</td>
+            <td>${item.temperature ?? "NaN"}</td>
+            <td>${item.humidity ?? "NaN"}</td>
+            <td>${item.distance ?? "NaN"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderView() {
+      const daysValue = rangeSelect.value;
+      const sortOrder = sortSelect.value;
+      const filtered = filterAndSortData(allRecords, daysValue, sortOrder);
+
+      updateSummary(filtered, daysValue);
+      updateCharts(filtered);
+      updateTable(filtered);
+    }
+
+    async function fetchTelemetries() {
+      const baseUrl = apiBaseInput.value.trim().replace(/\/+$/, "");
+      const robotId = robotIdInput.value.trim();
+
+      if (!baseUrl || !robotId) {
+        statusMessage.textContent = "Please provide both Backend Base URL and Robot ID.";
+        return;
+      }
+
+      statusMessage.textContent = "Loading telemetry data...";
+      try {
+        // Adjust path if your route is mounted at /telemetry/get-all or /telemetry
+        const url = `${baseUrl}/telemetry/get-all?robotId=${encodeURIComponent(robotId)}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        allRecords = Array.isArray(data) ? data : [];
+        statusMessage.textContent = `Loaded ${allRecords.length} total records for ${robotId}`;
+        renderView();
+      } catch (err) {
+        console.error(err);
+        statusMessage.textContent = `Failed to load telemetry: ${err.message}`;
+      }
+    }
+
+    rangeSelect.addEventListener("change", renderView);
+    sortSelect.addEventListener("change", renderView);
+    refreshBtn.addEventListener("click", fetchTelemetries);
+
+    fetchTelemetries();
+  </script>
+</body>
+</html>
