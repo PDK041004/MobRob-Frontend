@@ -1,229 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mobile Robot Telemetry Analytics</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #57606a;
-      --accent: #24292f;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      padding: 24px;
-    }
-
-    .page {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    header h1 {
-      font-size: 1.4rem;
-    }
-
-    .controls {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: flex-end;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .control-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    select, input, button {
-      height: 36px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #fff;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
-    button {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:hover {
-      opacity: 0.92;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .stat-card .label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-card .value {
-      font-size: 1.45rem;
-      font-weight: 700;
-    }
-
-    .stat-card .sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
-    .chart-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-    }
-
-    .chart-card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-    }
-
-    .chart-wrapper {
-      position: relative;
-      height: 290px;
-      width: 100%;
-    }
-
-    .table-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: #f6f8fa;
-      font-weight: 600;
-    }
-
-    .status-msg {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-  </style>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Mobile Robot Telemetry Analytics</title>
+   <link rel="stylesheet" href="https://mobrob-backend.onrender.com/public/style_sheets/analitics.css">
+   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="page">
-    <header>
-      <h1>Mobile Robot Telemetry Analytics</h1>
-      <span id="statusMessage" class="status-msg">Ready</span>
-    </header>
+   <div class="page">
+      <header>
+         <h1>Mobile Robot analytics</h1>
+         <span id="statusMessage" class="status-msg">Ready</span>
+      </header>
 
-    <section class="controls">
-      <div class="control-group">
-        <label for="apiBaseInput">Backend Base URL</label>
-        <input id="apiBaseInput" type="text" value="https://mobrob-backend.onrender.com" />
-      </div>
+      <section class="controls">
+         <div class="control-group">
+            <label for="robotIdInput">Robot ID</label>
+            <input id="robotIdInput" type="text" value="r001" />
+         </div>
 
-      <div class="control-group">
-        <label for="robotIdInput">Robot ID</label>
-        <input id="robotIdInput" type="text" value="r001" />
-      </div>
+         <div class="control-group">
+            <label for="rangeSelect">Time Milestone</label>
+            <select id="rangeSelect">
+               <option value="7">Last 7 days</option>
+               <option value="14">Last 14 days</option>
+               <option value="21">Last 21 days</option>
+               <option value="30">Last 30 days</option>
+               <option value="all">All time</option>
+            </select>
+         </div>
 
-      <div class="control-group">
-        <label for="rangeSelect">Time Milestone</label>
-        <select id="rangeSelect">
-          <option value="7">Last 7 days</option>
-          <option value="14">Last 14 days</option>
-          <option value="21">Last 21 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="all">All time</option>
-        </select>
-      </div>
+         <div class="control-group">
+            <label for="sortSelect">Sort Order</label>
+            <select id="sortSelect">
+               <option value="asc">Oldest to Newest (Chart flow)</option>
+               <option value="desc">Newest to Oldest</option>
+            </select>
+         </div>
 
-      <div class="control-group">
-        <label for="sortSelect">Sort Order</label>
-        <select id="sortSelect">
-          <option value="asc">Oldest to Newest (Chart flow)</option>
-          <option value="desc">Newest to Oldest</option>
-        </select>
-      </div>
+         <div class="control-group">
+            <button id="refreshBtn" type="button">Fetch &amp; Update</button>
+         </div>
 
-      <div class="control-group">
-        <button id="refreshBtn" type="button">Fetch &amp; Update</button>
-      </div>
-    </section>
+         <div class="control-group">
+            <button id="returnBtn" type="button">Return to control panel</button>
+         </div>
+      </section>
 
     <section class="summary-grid">
       <div class="stat-card">
@@ -285,8 +108,15 @@
   </div>
 
   <script>
-    let allRecords = [];
-    const charts = {};
+   const API_BASE = "http://localhost:8000";
+   // const API_BASE = "https://mobrob-backend.onrender.com";
+
+   document.getElementById("returnBtn").addEventListener("click", async () => {
+      location = "/";
+   });
+
+   let allRecords = [];
+   const charts = {};
 
     const apiBaseInput = document.getElementById("apiBaseInput");
     const robotIdInput = document.getElementById("robotIdInput");
@@ -427,10 +257,9 @@
     }
 
     async function fetchTelemetries() {
-      const baseUrl = apiBaseInput.value.trim().replace(/\/+$/, "");
       const robotId = robotIdInput.value.trim();
 
-      if (!baseUrl || !robotId) {
+      if (!API_BASE || !robotId) {
         statusMessage.textContent = "Please provide both Backend Base URL and Robot ID.";
         return;
       }
@@ -438,14 +267,14 @@
       statusMessage.textContent = "Loading telemetry data...";
       try {
         // Adjust path if your route is mounted at /telemetry/get-all or /telemetry
-        const url = `${baseUrl}/telemetry/get-all?robotId=${encodeURIComponent(robotId)}`;
+        const url = `${API_BASE}/telemetry/get-all?robotId=${encodeURIComponent(robotId)}`;
         const res = await fetch(url);
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
         const data = await res.json();
         allRecords = Array.isArray(data) ? data : [];
-        statusMessage.textContent = `Loaded ${allRecords.length} total records for ${robotId}`;
+        statusMessage.textContent = `Loaded ${allRecords.length} total records for "${robotId}"`;
         renderView();
       } catch (err) {
         console.error(err);

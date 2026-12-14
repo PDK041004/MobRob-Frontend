@@ -4,16 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.socket.io/socket.io-3.0.0.js"></script>
-    <link rel="stylesheet" href="style_sheets/index.css">
     <link rel="stylesheet" href="https://mobrob-backend.onrender.com/public/style_sheets/index.css">
+    <script src="https://cdn.socket.io/socket.io-3.0.0.js"></script>
     <script defer src="https://mobrob-backend.onrender.com/public/scripts/index.js"></script>
     <title>Mobile robot control interface</title>
 </head>
 <body>
     <div class="container">
         <header>WEB SERVER ĐIỀU KHIỂN MOBILE ROBOT</header>
-        <button className="hamburger-button" onclick="">=</button>
+        <button id="hamburger">=</button>
         <div class="d-pad">
             <button data-dir-input="forward" data-text="Move forward">🞁</button>
             <div class="middle-row">
@@ -44,10 +43,6 @@
         </div>
         <footer>Lớp học phần IOT - Nhóm BTL 10</footer>
     </div>
-
-    <!-- <script>
-        
-    </script> -->
 </body>
 </html>
  
