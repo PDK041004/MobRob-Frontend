@@ -67,20 +67,6 @@ body {
    position: relative;
 }
 
-.display {
-   width: auto;
-   height: auto;
-   margin: 10px 10px;
-   padding: 5px 10px;
-   background-image: linear-gradient(45deg, #333333, #111111);
-   border: 5px solid #333333;
-   border-radius: 24px;
-   text-align: left;
-   font-size: 24px;
-   font-weight: bolder;
-   color: #ffffff;
-}
-
 .d-pad {
    margin: 0px 0px;
    padding: 15px 15px;
@@ -133,7 +119,7 @@ body {
    background-color: #dcdcdc;
 }
 
-.status {
+.status-display {
    width: 600px;
    height: auto;
    margin: 0px 20px;
@@ -147,6 +133,20 @@ body {
    position: absolute;
    top: 350px;
    right: 40px;
+}
+
+.status-display div {
+   width: auto;
+   height: auto;
+   margin: 10px 10px;
+   padding: 5px 10px;
+   background-image: linear-gradient(45deg, #333333, #111111);
+   border: 5px solid #333333;
+   border-radius: 24px;
+   text-align: left;
+   font-size: 24px;
+   font-weight: bolder;
+   color: #ffffff;
 }
 
 .mode {
@@ -227,6 +227,20 @@ body {
    right: 40px;
 }
 
+.speed-slider div {
+   width: auto;
+   height: auto;
+   margin: 10px 10px;
+   padding: 5px 10px;
+   background-image: linear-gradient(45deg, #333333, #111111);
+   border: 5px solid #333333;
+   border-radius: 24px;
+   text-align: left;
+   font-size: 24px;
+   font-weight: bolder;
+   color: #ffffff;
+}
+
 .speed-slider input[type="range"] {
    width: auto;
    height: auto;
@@ -236,20 +250,20 @@ body {
 
 @media screen and (max-width: 786px) {
    .container {
-    width: 768px;
-    height: 1240px;
-  }
+      width: 768px;
+      height: 1240px;
+   }
 
-  .container > header {
-    width: 756px;
-    font-size: 24px;
-  }
+   .container > header {
+      width: 756px;
+      font-size: 24px;
+   }
 
-  .container > footer {
-    width: 756px;
-  }
+   .container > footer {
+      width: 756px;
+   }
 
-  .d-pad {
+   .d-pad {
       top: 400px;
       left: 10px;
    }
@@ -263,5 +277,40 @@ body {
    .d-pad .middle-row > div {
       width: 75px;
       height: 75px;
+   }
+
+   .status-display {
+      width: 330px;
+   }
+
+   .status-display div {
+      font-size: 16px;
+      font-weight: bold;
+   }
+
+   .mode {
+      width: 330px;
+      top: 170px;
+   }
+
+   .mode button {
+      width: 100px;
+      font-size: 16px;
+      font-weight: bold;
+   }
+
+   .mode select {
+      font-size: 16px;
+      font-weight: bold;
+   }
+
+   .speed-slider {
+      width: 689px;
+      top: 710px;
+   }
+
+   .speed-slider div {
+      font-size: 16px;
+      font-weight: bold;
    }
 }
